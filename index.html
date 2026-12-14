@@ -171,7 +171,7 @@
       border: 1px solid var(--danger);
     }
 
-    .table-wrap { overflow-x: auto; max-height: 360px; border: 1px solid var(--border-geo); }
+    .table-wrap { overflow-x: auto; max-height: 540px; border: 1px solid var(--border-geo); }
     table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
     th, td { border: 1px solid var(--border-geo); padding: 8px 10px; text-align: center; }
     th { background: #091526; color: var(--gold); position: sticky; top: 0; z-index: 2; font-weight: 700; }
@@ -695,7 +695,7 @@
 
   function renderRawTable() {
     const tbody = document.getElementById("tbody-raw");
-    const displayLimit = Math.min(rawDataset.length, 60);
+    const displayLimit = rawDataset.length;
     let html = "";
     for (let i = 0; i < displayLimit; i++) {
       const r = rawDataset[i];
@@ -716,7 +716,7 @@
     }
     tbody.innerHTML = html;
     document.getElementById("raw-count-info").textContent =
-      `Dataset awal aktif: ${rawDataset.length} rekaman (Menampilkan ${displayLimit} baris teratas di editor). Klik "Lanjut ke Tahap 02" untuk menjalankan Augmentasi GAN dengan hitung mundur.`;
+      `Dataset awal aktif: ${rawDataset.length} rekaman (Menampilkan penuh ${displayLimit} baris sampel awal). Klik "Lanjut ke Tahap 02" untuk menjalankan Augmentasi GAN dengan hitung mundur.`;
   }
 
   function handleCSVUpload(event) {
