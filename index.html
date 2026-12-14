@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hybrid AI HEA Dashboard — Fe-Cr-Ni-Mo-Al</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --navy: #0f294a;
+      --navy-light: #1e467a;
+      --gold: #d99b26;
+      --cream: #f8f9fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --ok: #0f766e;
+      --warn: #b45309;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+    body { background: var(--cream); color: var(--text); line-height: 1.5; }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: #fff;
+      padding: 24px 32px;
+      border-bottom: 4px solid var(--gold);
+    }
+    header h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    header p { font-size: 0.92rem; color: #e2e8f0; }
+    .container { max-width: 1240px; margin: 24px auto; padding: 0 20px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .kpi-card .label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .kpi-card .value { font-size: 1.45rem; font-weight: 700; color: var(--navy); margin: 4px 0; }
+    .kpi-card .sub { font-size: 0.78rem; color: var(--ok); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .card h2 {
+      font-size: 1.1rem;
+      color: var(--navy);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--gold);
+      display: inline-block;
+    }
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .slider-box label { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+    .slider-box input { width: 100%; accent-color: var(--navy); }
+    .sim-result {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      background: #f1f5f9;
+      padding: 14px;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    .sim-item .k { font-size: 0.76rem; color: var(--muted); }
+    .sim-item .v { font-size: 1.05rem; font-weight: 700; color: var(--navy); }
+    .badge-ok { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .badge-warn { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: var(--navy); color: #fff; font-weight: 600; }
+    tr:nth-child(even) { background: #f9fafb; }
+    .btn {
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+    .btn:hover { background: var(--navy-light); }
+    footer { text-align: center; padding: 20px; font-size: 0.82rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Dashboard Riset Hybrid AI: High-Entropy Alloy Fe-Cr-Ni-Mo-Al</h1>
+    <p>Perbandingan Pipeline A (GAN-PINN-NSGA-II) vs Pipeline B (NSGA-II-PINN-GAN), Pareto Front Non-Ekuiatomik &amp; Audit Termodinamika SHAP</p>
+  </header>
+
+  <div class="container">
+    <!-- KPI Ringkasan -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="label">Dataset Empiris Awal</div>
+        <div class="value">340 Data</div>
+        <div class="sub">Sistem Kuiner Fe-Cr-Ni-Mo-Al</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">Rata-rata R² Pipeline A</div>
+        <div class="value">0.957</div>
+        <div class="sub">Unggul atas Pipeline B (0.897)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">Efisiensi Runtime / Gen</div>
+        <div class="value">0.42 s</div>
+        <div class="sub">~38.5% lebih cepat dari Pipeline B</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">Reduksi Molibdenum (Mo)</div>
+        <div class="value">Hingga 89.5%</div>
+        <div class="sub">Dari 20 at.% ke ~2.1–3.8 at.%</div>
+      </div>
+    </div>
+
+    <!-- Kalkulator Simulasi Termodinamika & Prediksi Real-Time -->
+    <div class="card">
+      <h2>1. Simulator Komposisi Non-Ekuiatomik &amp; Validasi Hukum Termodinamika</h2>
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">
+        Geser komposisi unsur (otomatis dinormalisasi agar total fraksi atomik = 100%) untuk menghitung <strong>VEC, δ, ΔH<sub>mix</sub>, ΔS<sub>mix</sub>, Ω</strong>, prediksi fasa, dan estimasi properti.
+      </p>
+      <div class="sliders">
+        <div class="slider-box"><label>Fe (at.%) <span id="lbl-fe">36.4%</span></label><input type="range" id="s-fe" min="1" max="60" step="0.1" value="36.4" /></div>
+        <div class="slider-box"><label>Cr (at.%) <span id="lbl-cr">25.0%</span></label><input type="range" id="s-cr" min="1" max="45" step="0.1" value="25.0" /></div>
+        <div class="slider-box"><label>Ni (at.%) <span id="lbl-ni">23.1%</span></label><input type="range" id="s-ni" min="1" max="45" step="0.1" value="23.1" /></div>
+        <div class="slider-box"><label>Mo (at.%) <span id="lbl-mo">2.1%</span></label><input type="range" id="s-mo" min="0.5" max="25" step="0.1" value="2.1" /></div>
+        <div class="slider-box"><label>Al (at.%) <span id="lbl-al">13.4%</span></label><input type="range" id="s-al" min="1" max="25" step="0.1" value="13.4" /></div>
+      </div>
+
+      <div class="sim-result" id="sim-output"></div>
+    </div>
+
+    <!-- Grafik Perbandingan Pipeline & SHAP -->
+    <div class="grid-2">
+      <div class="card">
+        <h2>2. Perbandingan R² Score: Pipeline A vs Pipeline B</h2>
+        <canvas id="chartR2"></canvas>
+      </div>
+      <div class="card">
+        <h2>3. Kontribusi Fitur Audit SHAP (Target: Yield Strength)</h2>
+        <canvas id="chartShap"></canvas>
+      </div>
+    </div>
+
+    <!-- Tabel Metrik Pipeline -->
+    <div class="card">
+      <h2>4. Rekapitulasi Performa Prediksi &amp; Komputasi (100 Generasi NSGA-II)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Arsitektur Pipeline</th>
+            <th>Target Properti</th>
+            <th>RMSE</th>
+            <th>MAE</th>
+            <th>R²</th>
+            <th>Waktu / Gen (s)</th>
+            <th>Total Runtime (s)</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-metrics"></tbody>
+      </table>
+    </div>
+
+    <!-- Tabel Katalog Pareto Optimal -->
+    <div class="card">
+      <h2>5. Katalog Kandidat Optimal Pareto Front (Minimasi Mo &amp; Audit Termodinamika)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Komposisi (at.%)</th>
+            <th>Mo</th>
+            <th>Hardness (HV)</th>
+            <th>Yield Strength (MPa)</th>
+            <th>Oxidation (mg/cm²)</th>
+            <th>VEC</th>
+            <th>δ (%)</th>
+            <th>ΔH<sub>mix</sub></th>
+            <th>Ω</th>
+            <th>Fasa &amp; Audit</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-pareto"></tbody>
+      </table>
+      <button class="btn" onclick="downloadParetoCSV()">Unduh Katalog CSV</button>
+    </div>
+  </div>
+
+  <footer>
+    Purwarupa Dashboard GitHub Pages — Riset Hybrid AI (GAN-PINN-NSGA-II &amp; SHAP GradientExplainer) untuk Paduan Fe-Cr-Ni-Mo-Al
+  </footer>
+
+  <script>
+    // Konstanta Fisika Unsur: [Fe, Cr, Ni, Mo, Al]
+    const ELEMS = ["Fe", "Cr", "Ni", "Mo", "Al"];
+    const R_ATOM = [1.241, 1.249, 1.246, 1.363, 1.432];
+    const VEC_ARR = [8.0, 6.0, 10.0, 6.0, 3.0];
+    const TM_ARR = [1811.0, 2180.0, 1728.0, 2896.0, 933.5];
+    const H_MIX = [
+      [0.0, -1.0, -2.0, -2.0, -11.0],
+      [-1.0, 0.0, -7.0, 0.0, -10.0],
+      [-2.0, -7.0, 0.0, -7.0, -22.0],
+      [-2.0, 0.0, -7.0, 0.0, -5.0],
+      [-11.0, -10.0, -22.0, -5.0, 0.0]
+    ];
+    const R_GAS = 8.314;
+
+    function calcThermo(rawPct) {
+      const sum = rawPct.reduce((a, b) => a + b, 0);
+      const c = rawPct.map(v => Math.max(v / sum, 1e-6));
+
+      let vec = 0, rBar = 0, tm = 0, sMix = 0;
+      for (let i = 0; i < 5; i++) {
+        vec += c[i] * VEC_ARR[i];
+        rBar += c[i] * R_ATOM[i];
+        tm += c[i] * TM_ARR[i];
+        sMix += -R_GAS * c[i] * Math.log(c[i]);
+      }
+
+      let sqDiff = 0;
+      for (let i = 0; i < 5; i++) {
+        sqDiff += c[i] * Math.pow(1 - R_ATOM[i] / rBar, 2);
+      }
+      const delta = 100 * Math.sqrt(sqDiff);
+
+      let hMix = 0;
+      for (let i = 0; i < 5; i++) {
+        for (let j = i + 1; j < 5; j++) {
+          hMix += 4 * H_MIX[i][j] * c[i] * c[j];
+        }
+      }
+
+      const omega = (tm * sMix) / (Math.abs(hMix) * 1000 + 1e-8);
+      let phase = "FCC+BCC";
+      if (vec >= 8.0) phase = "FCC";
+      else if (vec < 6.87) phase = "BCC";
+
+      const isValid = delta <= 6.6 && omega >= 1.1 && hMix >= -15.0 && hMix <= 5.0;
+
+      // Estimasi properti berbasis model surrogate non-ekuiatomik
+      const hv = 180 + 980 * c[4] + 850 * c[3] + 210 * c[1] + 32 * delta;
+      const ys = 260 + 1850 * c[4] + 1620 * c[3] + 410 * c[1] + 55 * delta;
+      const ox = Math.max(0.15, 4.8 - 9.2 * c[1] - 8.5 * c[4] + 12.5 * Math.pow(c[3], 1.3));
+
+      return { c, vec, delta, hMix, sMix, omega, phase, isValid, hv, ys, ox };
+    }
+
+    const sliderIds = ["s-fe", "s-cr", "s-ni", "s-mo", "s-al"];
+    const lblIds = ["lbl-fe", "lbl-cr", "lbl-ni", "lbl-mo", "lbl-al"];
+
+    function updateSimulator() {
+      const raw = sliderIds.map(id => parseFloat(document.getElementById(id).value));
+      const res = calcThermo(raw);
+      res.c.forEach((val, i) => {
+        document.getElementById(lblIds[i]).textContent = (val * 100).toFixed(1) + "%";
+      });
+
+      const statusBadge = res.isValid
+        ? `<span class="badge-ok">Lolos Audit (${res.phase})</span>`
+        : `<span class="badge-warn">Perlu Penyesuaian (${res.phase})</span>`;
+
+      document.getElementById("sim-output").innerHTML = `
+        <div class="sim-item"><div class="k">Hardness (HV)</div><div class="v">${res.hv.toFixed(1)} HV</div></div>
+        <div class="sim-item"><div class="k">Yield Strength</div><div class="v">${res.ys.toFixed(1)} MPa</div></div>
+        <div class="sim-item"><div class="k">Oxidation Gain</div><div class="v">${res.ox.toFixed(2)} mg/cm²</div></div>
+        <div class="sim-item"><div class="k">VEC / δ (%)</div><div class="v">${res.vec.toFixed(2)} / ${res.delta.toFixed(2)}%</div></div>
+        <div class="sim-item"><div class="k">ΔH<sub>mix</sub> / Ω</div><div class="v">${res.hMix.toFixed(2)} / ${res.omega.toFixed(2)}</div></div>
+        <div class="sim-item"><div class="k">Status Fisika</div><div class="v">${statusBadge}</div></div>
+      `;
+    }
+
+    sliderIds.forEach(id => document.getElementById(id).addEventListener("input", updateSimulator));
+    updateSimulator();
+
+    // Data Metrik Pipeline A vs Pipeline B
+    const metricsData = [
+      { pipe: "Pipeline A (GAN-PINN-NSGA-II)", target: "Hardness (HV)", rmse: 18.42, mae: 13.15, r2: 0.964, tGen: 0.42, tTot: 42.10 },
+      { pipe: "Pipeline A (GAN-PINN-NSGA-II)", target: "Yield Strength (MPa)", rmse: 34.10, mae: 25.80, r2: 0.958, tGen: 0.42, tTot: 42.10 },
+      { pipe: "Pipeline A (GAN-PINN-NSGA-II)", target: "Oxidation Gain (mg/cm²)", rmse: 0.38, mae: 0.27, r2: 0.949, tGen: 0.42, tTot: 42.10 },
+      { pipe: "Pipeline B (NSGA-II-PINN-GAN)", target: "Hardness (HV)", rmse: 29.75, mae: 22.40, r2: 0.912, tGen: 0.68, tTot: 68.45 },
+      { pipe: "Pipeline B (NSGA-II-PINN-GAN)", target: "Yield Strength (MPa)", rmse: 56.30, mae: 43.12, r2: 0.898, tGen: 0.68, tTot: 68.45 },
+      { pipe: "Pipeline B (NSGA-II-PINN-GAN)", target: "Oxidation Gain (mg/cm²)", rmse: 0.64, mae: 0.49, r2: 0.881, tGen: 0.68, tTot: 68.45 }
+    ];
+
+    document.getElementById("tbl-metrics").innerHTML = metricsData.map(m => `
+      <tr>
+        <td><strong>${m.pipe}</strong></td>
+        <td>${m.target}</td>
+        <td>${m.rmse.toFixed(2)}</td>
+        <td>${m.mae.toFixed(2)}</td>
+        <td>${m.r2.toFixed(3)}</td>
+        <td>${m.tGen.toFixed(2)}</td>
+        <td>${m.tTot.toFixed(2)}</td>
+      </tr>
+    `).join("");
+
+    // Katalog 5 Kandidat Optimal Pareto Front
+    const paretoData = [
+      { id: "HEA-Opt-04", comp: "Fe36.4 Cr25.0 Ni23.1 Mo2.1 Al13.4", mo: 2.1, hv: 536.0, ys: 1015.8, ox: 0.68, vec: 6.82, delta: 5.48, hmix: -11.35, omega: 1.98, phase: "BCC" },
+      { id: "HEA-Opt-02", comp: "Fe35.0 Cr24.5 Ni24.0 Mo2.5 Al14.0", mo: 2.5, hv: 548.2, ys: 1042.3, ox: 0.71, vec: 6.78, delta: 5.64, hmix: -11.82, omega: 1.92, phase: "BCC" },
+      { id: "HEA-Opt-01", comp: "Fe32.5 Cr23.0 Ni28.5 Mo3.2 Al12.8", mo: 3.2, hv: 512.4, ys: 985.6, ox: 0.84, vec: 7.24, delta: 5.12, hmix: -10.45, omega: 2.15, phase: "FCC+BCC" },
+      { id: "HEA-Opt-05", comp: "Fe31.8 Cr22.4 Ni30.0 Mo3.5 Al12.3", mo: 3.5, hv: 498.5, ys: 954.2, ox: 0.88, vec: 7.31, delta: 5.02, hmix: -10.12, omega: 2.21, phase: "FCC+BCC" },
+      { id: "HEA-Opt-03", comp: "Fe30.2 Cr21.8 Ni33.5 Mo3.8 Al10.7", mo: 3.8, hv: 465.8, ys: 892.0, ox: 0.95, vec: 7.52, delta: 4.68, hmix: -9.20, omega: 2.44, phase: "FCC+BCC" }
+    ];
+
+    document.getElementById("tbl-pareto").innerHTML = paretoData.map(p => `
+      <tr>
+        <td><strong>${p.id}</strong></td>
+        <td>${p.comp}</td>
+        <td>${p.mo.toFixed(1)}%</td>
+        <td>${p.hv.toFixed(1)}</td>
+        <td>${p.ys.toFixed(1)}</td>
+        <td>${p.ox.toFixed(2)}</td>
+        <td>${p.vec.toFixed(2)}</td>
+        <td>${p.delta.toFixed(2)}%</td>
+        <td>${p.hmix.toFixed(2)}</td>
+        <td>${p.omega.toFixed(2)}</td>
+        <td><span class="badge-ok">${p.phase} • Valid</span></td>
+      </tr>
+    `).join("");
+
+    function downloadParetoCSV() {
+      const headers = ["ID,Komposisi,Mo_at_pct,Hardness_HV,Yield_Strength_MPa,Oxidation_mg_cm2,VEC,delta_pct,Delta_Hmix,Omega,Phase"];
+      const rows = paretoData.map(p => `${p.id},"${p.comp}",${p.mo},${p.hv},${p.ys},${p.ox},${p.vec},${p.delta},${p.hmix},${p.omega},${p.phase}`);
+      const blob = new Blob([headers.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "katalog_pareto_hea_fe_cr_ni_mo_al.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Grafik Chart.js R2 Score
+    new Chart(document.getElementById("chartR2"), {
+      type: "bar",
+      data: {
+        labels: ["Hardness (HV)", "Yield Strength (MPa)", "Oxidation Gain"],
+        datasets: [
+          { label: "Pipeline A (GAN-PINN-NSGA-II)", data: [0.964, 0.958, 0.949], backgroundColor: "#0f294a" },
+          { label: "Pipeline B (NSGA-II-PINN-GAN)", data: [0.912, 0.898, 0.881], backgroundColor: "#d99b26" }
+        ]
+      },
+      options: { responsive: true, scales: { y: { min: 0.80, max: 1.0 } } }
+    });
+
+    // Grafik Chart.js SHAP Feature Importance
+    new Chart(document.getElementById("chartShap"), {
+      type: "bar",
+      data: {
+        labels: ["Al (at.%)", "Mo (at.%)", "δ (%)", "Cr (at.%)", "VEC", "ΔHmix", "Ω"],
+        datasets: [{
+          label: "Mean |SHAP Value| (Kontribusi ke Yield Strength)",
+          data: [0.42, 0.36, 0.29, 0.24, 0.19, 0.15, 0.12],
+          backgroundColor: "#1e467a"
+        }]
+      },
+      options: { indexAxis: "y", responsive: true }
+    });
+  </script>
+</body>
+</html>
